@@ -8,6 +8,7 @@ using Soenneker.Dtos.HttpClientOptions;
 using Soenneker.Extensions.Configuration;
 using Soenneker.Pinecone.HttpClients.Abstract;
 using Soenneker.Utils.HttpClientCache.Abstract;
+using Soenneker.Utils.HttpClientCache;
 
 namespace Soenneker.Pinecone.HttpClients;
 
@@ -16,7 +17,7 @@ public sealed class PineconeOpenApiHttpClient : IPineconeOpenApiHttpClient
 {
     private readonly IHttpClientCache _httpClientCache;
     private readonly IConfiguration _config;
-    private readonly string _cacheKey = CreateCacheKey();
+    private readonly string _cacheKey = HttpClientCacheKey.Create();
 
     public PineconeOpenApiHttpClient(IHttpClientCache httpClientCache, IConfiguration config)
     {
@@ -43,13 +44,6 @@ public sealed class PineconeOpenApiHttpClient : IPineconeOpenApiHttpClient
                     }
                 };
             }, cancellationToken);
-    }
-
-    private static string CreateCacheKey()
-    {
-        Span<byte> bytes = stackalloc byte[16];
-        Guid.NewGuid().TryWriteBytes(bytes);
-        return System.Buffers.Text.Base64Url.EncodeToString(bytes);
     }
 
     public void Dispose()
